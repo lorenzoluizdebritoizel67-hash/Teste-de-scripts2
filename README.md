@@ -2,7 +2,7 @@ if not game:IsLoaded() then game.Loaded:Wait() end
 
 -- ==================== SISTEMA DE KEY (PRIMEIRO) ====================
 local KEY_CORRETA = "157"
-local VERSAO_HUB = "v91" -- Mude aqui para v92, v93... a cada update
+local VERSAO_HUB = "v91" -- Mude aqui para v91, v92... a cada update
 local p = game.Players.LocalPlayer
 local PlayerGui = p:WaitForChild("PlayerGui")
 
@@ -1753,6 +1753,148 @@ xpcall(function()
 	end)
 end, function(erro)
 	warn("[xX_Xx Hub] erro na função Spin: " .. tostring(erro))
+end)
+
+-- ==================== FLOAT + GRAVIDADE - ABA JOGADOR (NOVO) ====================
+-- Dentro de uma função própria para não estourar o limite de variáveis locais do script.
+xpcall(function()
+	local MAX_PLATAFORMAS = 40                    -- passa disso, apaga a mais antiga
+	local TAM_PLATAFORMA = Vector3.new(8, 1, 8)
+	local GRAVIDADE_MAX = 670
+	local PASSO_GRAVIDADE = 10
+
+	local floatAtivo = false
+	local plataformas = {}
+	local gravidadeOriginal = Workspace.Gravity
+	local gravidade = gravidadeOriginal
+	local gravidadeModificada = false
+
+	local floatBtn = criarBtn(abaJogador, "Float: OFF", UDim2.new(0, 0, 0, 490))
+	local gravLabel = criarBtn(abaJogador, "Gravidade: " .. math.floor(gravidade + 0.5) .. " (toque p/ resetar)", UDim2.new(0, 0, 0, 522))
+	local gravMenos = criarBtn(abaJogador, "-", UDim2.new(0, 0, 0, 554), UDim2.new(0.5, -4, 0, 28))
+	local gravMais = criarBtn(abaJogador, "+", UDim2.new(0.5, 4, 0, 554), UDim2.new(0.5, -4, 0, 28))
+
+	-- ===== FLOAT =====
+	local function limparPlataformas()
+		for _, parte in ipairs(plataformas) do
+			pcall(function() parte:Destroy() end)
+		end
+		plataformas = {}
+	end
+
+	-- Cria a plataforma invisível embaixo dos pés (só existe no seu cliente)
+	local function criarPlataforma()
+		local char = p.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		local h = char and char:FindFirstChildOfClass("Humanoid")
+		if not hrp or not h then return end
+
+		local alturaPes
+		if h.RigType == Enum.HumanoidRigType.R6 then
+			alturaPes = 3
+		else
+			alturaPes = h.HipHeight + hrp.Size.Y / 2
+		end
+
+		local y = hrp.Position.Y - alturaPes - TAM_PLATAFORMA.Y / 2
+		local parte = Instance.new("Part")
+		parte.Name = "FloatPlat"
+		parte.Size = TAM_PLATAFORMA
+		parte.Anchored = true
+		parte.CanCollide = true
+		parte.CastShadow = false
+		parte.Transparency = 1
+		parte.CFrame = CFrame.new(hrp.Position.X, y, hrp.Position.Z)
+		parte.Parent = Workspace
+
+		table.insert(plataformas, parte)
+		if #plataformas > MAX_PLATAFORMAS then
+			local velha = table.remove(plataformas, 1)
+			pcall(function() velha:Destroy() end)
+		end
+	end
+
+	-- A cada pulo: espera subir, espera chegar no topo e cria a plataforma ali.
+	-- Aí você cai em cima dela, pula de novo e cria a próxima mais alta.
+	UIS.JumpRequest:Connect(function()
+		if not floatAtivo then return end
+		task.spawn(function()
+			local char = p.Character
+			local hrp = char and char:FindFirstChild("HumanoidRootPart")
+			if not hrp then return end
+
+			local inicio = tick()
+			local subiu = false
+			while floatAtivo and tick() - inicio < 1.5 do
+				if not hrp.Parent then return end
+				local vy = hrp.AssemblyLinearVelocity.Y
+				if not subiu then
+					if vy > 5 then
+						subiu = true
+					elseif tick() - inicio > 0.3 then
+						return -- o pulo não aconteceu
+					end
+				elseif vy <= 0 then
+					criarPlataforma()
+					return
+				end
+				RunService.Heartbeat:Wait()
+			end
+		end)
+	end)
+
+	floatBtn.MouseButton1Click:Connect(function()
+		floatAtivo = not floatAtivo
+		floatBtn.Text = floatAtivo and "Float: ON" or "Float: OFF"
+		floatBtn.BackgroundColor3 = floatAtivo and Color3.fromRGB(180, 0, 0) or Color3.fromRGB(25, 25, 25)
+		if not floatAtivo then
+			limparPlataformas()
+		end
+	end)
+
+	p.CharacterAdded:Connect(limparPlataformas)
+
+	-- ===== GRAVIDADE =====
+	local function atualizarGravTexto()
+		if gravidadeModificada then
+			gravLabel.Text = "Gravidade: " .. math.floor(gravidade + 0.5) .. " (toque p/ resetar)"
+			gravLabel.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+		else
+			gravLabel.Text = "Gravidade: " .. math.floor(gravidadeOriginal + 0.5) .. " (toque p/ resetar)"
+			gravLabel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+		end
+	end
+
+	gravMais.MouseButton1Click:Connect(function()
+		gravidade = math.min(gravidade + PASSO_GRAVIDADE, GRAVIDADE_MAX)
+		gravidadeModificada = true
+		pcall(function() Workspace.Gravity = gravidade end)
+		atualizarGravTexto()
+	end)
+
+	gravMenos.MouseButton1Click:Connect(function()
+		gravidade = math.max(gravidade - PASSO_GRAVIDADE, 0)
+		gravidadeModificada = true
+		pcall(function() Workspace.Gravity = gravidade end)
+		atualizarGravTexto()
+	end)
+
+	-- tocar no texto volta pra gravidade original do jogo
+	gravLabel.MouseButton1Click:Connect(function()
+		gravidade = gravidadeOriginal
+		gravidadeModificada = false
+		pcall(function() Workspace.Gravity = gravidadeOriginal end)
+		atualizarGravTexto()
+	end)
+
+	-- alguns jogos resetam a gravidade: isso mantém o valor que você escolheu
+	RunService.Heartbeat:Connect(function()
+		if gravidadeModificada and Workspace.Gravity ~= gravidade then
+			pcall(function() Workspace.Gravity = gravidade end)
+		end
+	end)
+end, function(erro)
+	warn("[xX_Xx Hub] erro em Float/Gravidade: " .. tostring(erro))
 end)
 
 -- ==================== CHAMS MM2 & LOOP ====================
