@@ -1,11 +1,11 @@
--- xX_Xx Hub v92 - PARTE 1/2: execute ESTA primeiro. Nada aparece na tela.
+-- xX_Xx Hub v93 - PARTE 1/2: execute ESTA primeiro. Nada aparece na tela.
 -- Depois execute a PARTE 2.
 getgenv().HUB_P1 = [==[
 if not game:IsLoaded() then game.Loaded:Wait() end
 
 -- ==================== SISTEMA DE KEY (PRIMEIRO) ====================
 local KEY_CORRETA = "157"
-local VERSAO_HUB = "v92" -- Mude aqui para v91, v92... a cada update
+local VERSAO_HUB = "v93" -- Mude aqui para v91, v92... a cada update
 local p = game.Players.LocalPlayer
 local PlayerGui = p:WaitForChild("PlayerGui")
 
@@ -351,7 +351,6 @@ local aguardandoTecla = false
 local temaAtual = "padrao"
 local painelIniciarFechado = true
 local caveiraVisivelAtiva = true
-local botoesHudEscondidos = false
 
 -- MM2 ESP & RECURSOS
 local mm2AssassinoAtivo = false
@@ -641,7 +640,7 @@ local abaInuteis = criarAreaConteudo()
 abaInuteis.CanvasSize = UDim2.new(0, 0, 0, 300)
 
 local abaConfig = criarAreaConteudo()
-abaConfig.CanvasSize = UDim2.new(0, 0, 0, 620)
+abaConfig.CanvasSize = UDim2.new(0, 0, 0, 585)
 
 -- ==================== PAINEL DAS ABAS ====================
 local sidebar = Instance.new("Frame", f)
@@ -1566,6 +1565,14 @@ xpcall(function()
 			local meuHum = meuChar and meuChar:FindFirstChildOfClass("Humanoid")
 			if not hrp or not meuHum or meuHum.Health <= 0 then continue end
 			if detectarPapelMM2(p) ~= "Murderer" then continue end
+]==]
+print("[xX_Xx Hub] Parte 1 carregada. Agora execute a Parte 2.")-- xX_Xx Hub v93 - PARTE 2/2: execute DEPOIS da Parte 1.
+local P1 = getgenv().HUB_P1
+if type(P1) ~= "string" then
+	warn("[xX_Xx Hub] Execute a PARTE 1 primeiro.")
+	return
+end
+local P2 = [==[
 
 			local alvoPlr = acharAlvoNaFrente(hrp, meuChar, FACA_ALCANCE, FACA_CONE, true)
 			if not alvoPlr then continue end
@@ -1574,14 +1581,6 @@ xpcall(function()
 			local alvoHum = alvoChar and alvoChar:FindFirstChildOfClass("Humanoid")
 			local alvoTronco = alvoChar and pegarTronco(alvoChar)
 			if not alvoHum or not alvoTronco then continue end
-]==]
-print("[xX_Xx Hub] Parte 1 carregada. Agora execute a Parte 2.")-- xX_Xx Hub v92 - PARTE 2/2: execute DEPOIS da Parte 1.
-local P1 = getgenv().HUB_P1
-if type(P1) ~= "string" then
-	warn("[xX_Xx Hub] Execute a PARTE 1 primeiro.")
-	return
-end
-local P2 = [==[
 
 			-- se a Kill Aura está ligada e o alvo está perto, deixa a Kill Aura cuidar dele
 			if MM2Novo.killAura and (alvoTronco.Position - hrp.Position).Magnitude <= KILL_AURA_ALCANCE then
@@ -1752,15 +1751,15 @@ local P2 = [==[
 		function() return aimbotApenasAssassinoAtivo end, setAimbot)
 	local flAutoKill = criarFlutuante("🎯☠️", "xerife", 2,
 		function() return autoKillAssassinoAtivo end, setAutoKill)
-	local flAutogun = criarFlutuante({ imagem = "111073789552462" }, "xerife", 3,
+	local flAutogun = criarFlutuante("🔫", "xerife", 3,
 		function() return tpAutogunAtivo end, setTpAutogun)
-	local flFaca = criarFlutuante({ imagem = "96433555651627" }, "assassino", 1,
+	local flFaca = criarFlutuante("🔪", "assassino", 1,
 		function() return MM2Novo.autoFaca end, setAutoFaca)
 	local flKillAll = criarFlutuante("☠️🔪", "assassino", 2,
 		function() return autoKillAllMurderAtivo end, setKillAll)
 	local flAura = criarFlutuante("🗡️", "assassino", 3,
 		function() return MM2Novo.killAura end, setKillAura)
-		local flLobby = criarFlutuante({ imagem = "85856519365921" }, "geral", 1, nil, function()
+		local flLobby = criarFlutuante("🏠", "geral", 1, nil, function()
 			local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
 			if hrp then
 				hrp.AssemblyLinearVelocity = Vector3.zero
@@ -2254,22 +2253,9 @@ toggleCaveiraBtn.MouseButton1Click:Connect(function()
 	end
 end)
 
-local esconderBotoesHudBtn = criarBtn(abaConfig, "Esconder Botões na Tela: OFF", UDim2.new(0, 0, 0, 92))
-esconderBotoesHudBtn.MouseButton1Click:Connect(function()
-	botoesHudEscondidos = not botoesHudEscondidos
-	esconderBotoesHudBtn.Text = botoesHudEscondidos and "Esconder Botões na Tela: ON" or "Esconder Botões na Tela: OFF"
-	esconderBotoesHudBtn.BackgroundColor3 = botoesHudEscondidos and Color3.fromRGB(180, 0, 0) or Color3.fromRGB(25, 25, 25)
-	if titleButton then
-		titleButton.Visible = not botoesHudEscondidos
-	end
-	if botoesHudEscondidos then
-		f.Visible = false
-	end
-end)
-
 local lblTemas = Instance.new("TextLabel", abaConfig)
 lblTemas.Size = UDim2.new(1, 0, 0, 20)
-lblTemas.Position = UDim2.new(0, 0, 0, 128)
+lblTemas.Position = UDim2.new(0, 0, 0, 93)
 lblTemas.Text = "--- ESTILOS DE TEMA ---"
 lblTemas.Font = Enum.Font.Code
 lblTemas.TextSize = 12
@@ -2277,12 +2263,12 @@ lblTemas.TextColor3 = Color3.fromRGB(255, 255, 255)
 lblTemas.BackgroundTransparency = 1
 lblTemas.ZIndex = 5
 
-local btnTemaHacker = criarBtn(abaConfig, "💻 Tema Hacker", UDim2.new(0, 0, 0, 153))
-local btnTemaMinecraft = criarBtn(abaConfig, "⛏️ Tema Minecraft", UDim2.new(0, 0, 0, 188))
-local btnTemaTubers = criarBtn(abaConfig, "👺 Tema Tubers93", UDim2.new(0, 0, 0, 223))
-local btnTemaCachorro = criarBtn(abaConfig, "🐶 Tema Cachorro (só proprietário)", UDim2.new(0, 0, 0, 258))
-local btnTemaHST = criarBtn(abaConfig, "💀 Tema HST", UDim2.new(0, 0, 0, 293))
-local btnTemaPadrao = criarBtn(abaConfig, "🔄 Tema Padrão (RGB)", UDim2.new(0, 0, 0, 328))
+local btnTemaHacker = criarBtn(abaConfig, "💻 Tema Hacker", UDim2.new(0, 0, 0, 118))
+local btnTemaMinecraft = criarBtn(abaConfig, "⛏️ Tema Minecraft", UDim2.new(0, 0, 0, 153))
+local btnTemaTubers = criarBtn(abaConfig, "👺 Tema Tubers93", UDim2.new(0, 0, 0, 188))
+local btnTemaCachorro = criarBtn(abaConfig, "🐶 Tema Cachorro (só proprietário)", UDim2.new(0, 0, 0, 223))
+local btnTemaHST = criarBtn(abaConfig, "💀 Tema HST", UDim2.new(0, 0, 0, 258))
+local btnTemaPadrao = criarBtn(abaConfig, "🔄 Tema Padrão (RGB)", UDim2.new(0, 0, 0, 293))
 
 btnTemaHacker.MouseButton1Click:Connect(function() aplicarTema("hacker") end)
 btnTemaMinecraft.MouseButton1Click:Connect(function() aplicarTema("minecraft") end)
@@ -2291,10 +2277,10 @@ btnTemaPadrao.MouseButton1Click:Connect(function() aplicarTema("padrao") end)
 btnTemaCachorro.MouseButton1Click:Connect(function() aplicarTema("cachorro") end)
 btnTemaHST.MouseButton1Click:Connect(function() aplicarTema("hst") end)
 
-local corPainelBtn = criarBtn(abaConfig, "Cor do Painel: RGB 🌈", UDim2.new(0, 0, 0, 368))
+local corPainelBtn = criarBtn(abaConfig, "Cor do Painel: RGB 🌈", UDim2.new(0, 0, 0, 333))
 local subMenuCores = Instance.new("Frame", abaConfig)
 subMenuCores.Size = UDim2.new(1, 0, 0, 190)
-subMenuCores.Position = UDim2.new(0, 0, 0, 400)
+subMenuCores.Position = UDim2.new(0, 0, 0, 365)
 subMenuCores.BackgroundTransparency = 1
 subMenuCores.Visible = false
 subMenuCores.ZIndex = 5
