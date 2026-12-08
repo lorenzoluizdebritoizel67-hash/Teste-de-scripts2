@@ -5,7 +5,7 @@ if not game:IsLoaded() then game.Loaded:Wait() end
 
 -- ==================== SISTEMA DE KEY (PRIMEIRO) ====================
 local KEY_CORRETA = "157"
-local VERSAO_HUB = "v93" -- Mude aqui para v91, v92... a cada update
+local VERSAO_HUB = "v93" -- Mude aqui para v94, v95... a cada update
 local p = game.Players.LocalPlayer
 local PlayerGui = p:WaitForChild("PlayerGui")
 
